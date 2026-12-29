@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.docs-sdk/
+.DS_Store
+.wrangler/
+.env
+.env.*
+!.env.example
+*.log
+content/_catalog.json
+content/pages/*.md
+public/search-library.json

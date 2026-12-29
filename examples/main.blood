@@ -1,0 +1,40 @@
+test "Trim the edges" {
+    assert std.text.trim("  red  fox  ") == "red  fox"
+}
+
+test "Find a substring" {
+    assert std.text.contains("blood", "loo")
+}
+
+test "Convert milliseconds" {
+    assert std.time.millis(25).ns == 25_000_000
+}
+
+test "Check the century rule" {
+    assert std.time.is_leap(2000)
+    assert !std.time.is_leap(1900)
+}
+
+test "Read a decimal number" {
+    assert std.num.parse_u64("42")? == 42
+}
+
+test "Join a path" {
+    assert std.path.join("src", "main.blood") == "src/main.blood"
+}
+
+test "Encode a query value" {
+    let value = ""
+    std.url.encode_component(mut value, "red fox")
+    assert value == "red%20fox"
+}
+
+test "Serialize a number" {
+    let count: u64 = 42
+    assert std.json.encode(count) == "42"
+}
+
+test "Read a UTC timestamp" {
+    let epoch = std.time.parse_rfc3339("1970-01-01T00:00:00Z")?
+    assert epoch.ns == 0
+}

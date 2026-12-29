@@ -1,0 +1,416 @@
+[
+  {
+    "label": "std.text",
+    "group": "Text & data",
+    "description": "Search, trim and transform UTF-8 strings.",
+    "id": "text"
+  },
+  {
+    "label": "std.bytes",
+    "group": "Text & data",
+    "description": "Read and write byte buffers and binary values.",
+    "id": "bytes"
+  },
+  {
+    "label": "std.json",
+    "group": "Text & data",
+    "description": "Encode values and decode JSON documents.",
+    "id": "json"
+  },
+  {
+    "label": "std.url",
+    "group": "Text & data",
+    "description": "Build URLs and encode query parameters.",
+    "id": "url"
+  },
+  {
+    "label": "std.path",
+    "group": "Text & data",
+    "description": "Join and inspect filesystem paths.",
+    "id": "path"
+  },
+  {
+    "label": "std.utf16",
+    "group": "Text & data",
+    "description": "Convert between UTF-16 and UTF-8.",
+    "id": "utf16"
+  },
+  {
+    "label": "std.enc",
+    "group": "Text & data",
+    "description": "Convert between binary and textual representations.",
+    "id": "enc"
+  },
+  {
+    "label": "std.mime",
+    "group": "Text & data",
+    "description": "Detect media types from paths or content.",
+    "id": "mime"
+  },
+  {
+    "label": "std.Vec",
+    "group": "Collections",
+    "description": "Store items in a growable sequence.",
+    "id": "vec"
+  },
+  {
+    "label": "std.Map",
+    "group": "Collections",
+    "description": "Associate keys with values.",
+    "id": "map"
+  },
+  {
+    "label": "std.Set",
+    "group": "Collections",
+    "description": "Combine sets and test membership.",
+    "id": "set"
+  },
+  {
+    "label": "std.VecDeque",
+    "group": "Collections",
+    "description": "Push and pop items at either end.",
+    "id": "vecdeque"
+  },
+  {
+    "label": "std.BTreeMap",
+    "group": "Collections",
+    "description": "Look up values by sorted keys.",
+    "id": "btreemap"
+  },
+  {
+    "label": "std.BTreeSet",
+    "group": "Collections",
+    "description": "Keep distinct values in sorted order.",
+    "id": "btreeset"
+  },
+  {
+    "label": "std.OrderedMap",
+    "group": "Collections",
+    "description": "Iterate over keys in insertion order.",
+    "id": "orderedmap"
+  },
+  {
+    "label": "std.SecureMap",
+    "group": "Collections",
+    "description": "Create a map with a keyed hash.",
+    "id": "securemap"
+  },
+  {
+    "label": "std.SlotMap",
+    "group": "Collections",
+    "description": "Look up entries by slot and generation.",
+    "id": "slotmap"
+  },
+  {
+    "label": "std.IdSet",
+    "group": "Collections",
+    "description": "Track membership by numeric ID.",
+    "id": "idset"
+  },
+  {
+    "label": "std.BinaryHeap",
+    "group": "Collections",
+    "description": "Retrieve items in priority order.",
+    "id": "binaryheap"
+  },
+  {
+    "label": "std.BitSet",
+    "group": "Collections",
+    "description": "Track membership one bit at a time.",
+    "id": "bitset"
+  },
+  {
+    "label": "std.slice",
+    "group": "Collections",
+    "description": "View and change a range of elements.",
+    "id": "slice"
+  },
+  {
+    "label": "std.buf",
+    "group": "Collections",
+    "description": "Allocate buffers and borrow their contents.",
+    "id": "buf"
+  },
+  {
+    "label": "std.iter",
+    "group": "Collections",
+    "description": "Build ranges and fold over values.",
+    "id": "iter"
+  },
+  {
+    "label": "std.sort",
+    "group": "Collections",
+    "description": "Order items by a computed key.",
+    "id": "sort"
+  },
+  {
+    "label": "std.time",
+    "group": "Time & tasks",
+    "description": "Work with dates, durations and RFC 3339 timestamps.",
+    "id": "time"
+  },
+  {
+    "label": "std.tasks",
+    "group": "Time & tasks",
+    "description": "Run and coordinate concurrent work.",
+    "id": "tasks"
+  },
+  {
+    "label": "std.sync",
+    "group": "Time & tasks",
+    "description": "Coordinate access to shared state.",
+    "id": "sync"
+  },
+  {
+    "label": "std.sim",
+    "group": "Time & tasks",
+    "description": "Control simulations and replay inputs.",
+    "id": "sim"
+  },
+  {
+    "label": "std.cell",
+    "group": "Time & tasks",
+    "description": "Read and update a stored value.",
+    "id": "cell"
+  },
+  {
+    "label": "std.num",
+    "group": "Numbers",
+    "description": "Parse numbers from text.",
+    "id": "num"
+  },
+  {
+    "label": "std.bigint",
+    "group": "Numbers",
+    "description": "Compute with arbitrary-precision integers.",
+    "id": "bigint"
+  },
+  {
+    "label": "std.i8",
+    "group": "Numbers",
+    "description": "Operate on signed 8-bit integers.",
+    "id": "i8"
+  },
+  {
+    "label": "std.i16",
+    "group": "Numbers",
+    "description": "Operate on signed 16-bit integers.",
+    "id": "i16"
+  },
+  {
+    "label": "std.i32",
+    "group": "Numbers",
+    "description": "Operate on signed 32-bit integers.",
+    "id": "i32"
+  },
+  {
+    "label": "std.i64",
+    "group": "Numbers",
+    "description": "Operate on signed 64-bit integers.",
+    "id": "i64"
+  },
+  {
+    "label": "std.u8",
+    "group": "Numbers",
+    "description": "Operate on unsigned 8-bit integers.",
+    "id": "u8"
+  },
+  {
+    "label": "std.u16",
+    "group": "Numbers",
+    "description": "Operate on unsigned 16-bit integers.",
+    "id": "u16"
+  },
+  {
+    "label": "std.u32",
+    "group": "Numbers",
+    "description": "Operate on unsigned 32-bit integers.",
+    "id": "u32"
+  },
+  {
+    "label": "std.u64",
+    "group": "Numbers",
+    "description": "Operate on unsigned 64-bit integers.",
+    "id": "u64"
+  },
+  {
+    "label": "std.f16",
+    "group": "Numbers",
+    "description": "Work with 16-bit floating-point values.",
+    "id": "f16"
+  },
+  {
+    "label": "std.f32",
+    "group": "Numbers",
+    "description": "Work with 32-bit floating-point values.",
+    "id": "f32"
+  },
+  {
+    "label": "std.f64",
+    "group": "Numbers",
+    "description": "Work with 64-bit floating-point values.",
+    "id": "f64"
+  },
+  {
+    "label": "std.simd",
+    "group": "Numbers",
+    "description": "Operate on several numeric lanes at once.",
+    "id": "simd"
+  },
+  {
+    "label": "std.bool",
+    "group": "Numbers",
+    "description": "Pass a boolean through a black box.",
+    "id": "bool"
+  },
+  {
+    "label": "std.sys",
+    "group": "Systems",
+    "description": "Access system services and their test layers.",
+    "id": "sys"
+  },
+  {
+    "label": "std.os",
+    "group": "Systems",
+    "description": "Work with low-level operating system interfaces.",
+    "id": "os"
+  },
+  {
+    "label": "std.io",
+    "group": "Systems",
+    "description": "Read and write streams.",
+    "id": "io"
+  },
+  {
+    "label": "std.fs_ops",
+    "group": "Systems",
+    "description": "Walk trees and write files atomically.",
+    "id": "fs-ops"
+  },
+  {
+    "label": "std.ffi",
+    "group": "Systems",
+    "description": "Work with C functions and foreign types.",
+    "id": "ffi"
+  },
+  {
+    "label": "std.mem",
+    "group": "Systems",
+    "description": "Inspect alignment, size and type identity.",
+    "id": "mem"
+  },
+  {
+    "label": "std.arena",
+    "group": "Systems",
+    "description": "Allocate storage and index it with typed identifiers.",
+    "id": "arena"
+  },
+  {
+    "label": "std.cpu",
+    "group": "Systems",
+    "description": "Check processor instruction support.",
+    "id": "cpu"
+  },
+  {
+    "label": "std.mmap_table",
+    "group": "Systems",
+    "description": "Open and verify memory-mapped data.",
+    "id": "mmap-table"
+  },
+  {
+    "label": "std.hot",
+    "group": "Systems",
+    "description": "Manage boxed values and leases.",
+    "id": "hot"
+  },
+  {
+    "label": "std.log",
+    "group": "Tools & formats",
+    "description": "Record events and trace spans.",
+    "id": "log"
+  },
+  {
+    "label": "std.test",
+    "group": "Tools & formats",
+    "description": "Check assertions and report failures.",
+    "id": "test"
+  },
+  {
+    "label": "std.perf",
+    "group": "Tools & formats",
+    "description": "Measure time, allocations and resource use.",
+    "id": "perf"
+  },
+  {
+    "label": "std.meta",
+    "group": "Tools & formats",
+    "description": "Inspect schemas and generate definitions.",
+    "id": "meta"
+  },
+  {
+    "label": "std.crypto",
+    "group": "Tools & formats",
+    "description": "Cryptographic primitives. Blood marks these as unaudited and unsuitable for production.",
+    "id": "crypto"
+  },
+  {
+    "label": "std.hash",
+    "group": "Tools & formats",
+    "description": "Hash values and byte sequences.",
+    "id": "hash"
+  },
+  {
+    "label": "std.rand",
+    "group": "Tools & formats",
+    "description": "Generate seeded pseudorandom sequences.",
+    "id": "rand"
+  },
+  {
+    "label": "std.uuid",
+    "group": "Tools & formats",
+    "description": "Generate UUIDs in sequence.",
+    "id": "uuid"
+  },
+  {
+    "label": "std.compress",
+    "group": "Tools & formats",
+    "description": "Work with Deflate, gzip and Zstandard streams.",
+    "id": "compress"
+  },
+  {
+    "label": "std.gen",
+    "group": "Tools & formats",
+    "description": "Generate inputs for property tests.",
+    "id": "gen"
+  },
+  {
+    "label": "std.tape",
+    "group": "Tools & formats",
+    "description": "Record and replay generated choices.",
+    "id": "tape"
+  },
+  {
+    "label": "std.draw",
+    "group": "Tools & formats",
+    "description": "Draw strings, bytes and vectors from a tape.",
+    "id": "draw"
+  },
+  {
+    "label": "std.Option",
+    "group": "Core types",
+    "description": "Represent values that may be absent.",
+    "id": "option"
+  },
+  {
+    "label": "std.Result",
+    "group": "Core types",
+    "description": "Handle successful and failed computations.",
+    "id": "result"
+  },
+  {
+    "label": "std",
+    "group": "Core types",
+    "description": "Top-level types, traits and functions.",
+    "id": "core"
+  }
+]

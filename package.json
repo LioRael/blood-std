@@ -1,0 +1,32 @@
+{
+  "name": "blood-stdlib-reference",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "generate": "node scripts/catalog.mjs",
+    "check": "npm run generate && docs check",
+    "build": "npm run generate && docs build && node scripts/verify.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test:examples": "cd examples && blood check && blood test && blood lint"
+  },
+  "dependencies": {
+    "@docs-sdk-dev/blood": "0.20.0",
+    "@docs-sdk-dev/cli": "0.20.0",
+    "@docs-sdk-dev/core": "0.20.0",
+    "@docs-sdk-dev/site": "0.20.0",
+    "@docs-sdk-dev/solid": "0.20.0",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.5",
+    "@ui-sdk/solid": "0.1.0-beta.24",
+    "solid-js": "2.0.5"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  },
+  "license": "MIT",
+  "repository": "github:LioRael/blood-std",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

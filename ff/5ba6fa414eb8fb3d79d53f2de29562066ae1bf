@@ -1,0 +1,69 @@
+.github/workflows/update.yml
+  s_7c0cd942c0ef2f::t_e9f3b37913f50e 1-108
+.github/workflows/verify.yml
+  s_7c0cd942c0ef2f::t_c7d9d76b663d53 1-31
+.gitignore
+  s_7c0cd942c0ef2f::t_4292e086056e52 1-12
+LICENSE
+  s_7c0cd942c0ef2f::t_cae398100d6c82 1-21
+README.md
+  s_7c0cd942c0ef2f::t_83462ff7824d0c 1-39
+content/pages/_meta.json
+  s_7c0cd942c0ef2f::t_8410cb71270beb 1
+data/history/0.0.23.sig
+  s_7c0cd942c0ef2f::t_97a7a4161f62fb 1-7053
+data/legacy-anchors.json
+  s_7c0cd942c0ef2f::t_5f77df04145310 1-36
+data/modules.json
+  s_7c0cd942c0ef2f::t_d6b66cf37313f7 1-416
+data/redirects.json
+  s_7c0cd942c0ef2f::t_8a74d2074cb24d 1-61
+data/release.json
+  s_7c0cd942c0ef2f::t_615bf5a404e1b5 1-5
+docs.config.ts
+  s_7c0cd942c0ef2f::t_d6cb06d3cf982e 1-19
+examples/main.blood
+  s_7c0cd942c0ef2f::t_d6ecb3381cb69e 1-40
+examples/package.blood
+  s_7c0cd942c0ef2f::t_83de7c2e59d4f1 1
+package-lock.json
+  s_7c0cd942c0ef2f::t_ab1c1650ebffd0 1-6234
+package.json
+  s_7c0cd942c0ef2f::t_8ce105273f269f 1-32
+public/blood-license.txt
+  s_7c0cd942c0ef2f::t_862009bcab5ded 1-21
+public/drop.svg
+  s_7c0cd942c0ef2f::t_008e32621e697c 1
+scripts/capture.mjs
+  s_7c0cd942c0ef2f::t_afbc755a44484c 1-27
+scripts/catalog.mjs
+  s_7c0cd942c0ef2f::t_be413b26701e84 1-196
+scripts/install-blood.sh
+  s_7c0cd942c0ef2f::t_fb804fc70d5e02 1-17
+scripts/library.mjs
+  s_7c0cd942c0ef2f::t_4293399b9e6a5d 1-136
+scripts/serve.mjs
+  s_7c0cd942c0ef2f::t_a0a27ead30d1f8 1-53
+scripts/verify.mjs
+  s_7c0cd942c0ef2f::t_73af1537393c95 1-74
+site/theme.tsx
+  s_7c0cd942c0ef2f::t_60d22b092d73ae 1-67
+tsconfig.json
+  s_7c0cd942c0ef2f::t_e8b6c378b76959 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ff5ba6fa414eb8fb3d79d53f2de29562066ae1bf",
+  "prompts": {},
+  "sessions": {
+    "s_7c0cd942c0ef2f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b804-c843-7f12-9924-3f4f90865c91",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "LioRael <leo@lenso.dev>"
+    }
+  }
+}

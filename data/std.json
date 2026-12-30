@@ -1,6 +1,6 @@
 {
   "format": "docs-sdk-blood/1",
-  "compiler": "0.0.26",
+  "compiler": "0.0.28",
   "sigs": [
     {
       "name": "std.BTreeMap",
@@ -971,16 +971,23 @@
       "doc": "An owned copy of the boxed value (`T: std.Clone`); the box keeps its own."
     },
     {
+      "name": "std.Box.into_inner",
+      "kind": "fn",
+      "sig": "fn std.Box.into_inner<T: ?Discard>(move b: std.Box<T>) -> T",
+      "file": "std/mem/box.blood",
+      "doc": "Moves the value out of the box and frees its backing cell. Always populated for linear `T`;\ntraps `bounds_check` if a `Discard` box was emptied by `take`."
+    },
+    {
       "name": "std.Box.is_empty",
       "kind": "fn",
-      "sig": "fn std.Box.is_empty<T>(b: std.Box<T>) -> bool",
+      "sig": "fn std.Box.is_empty<T: ?Discard>(b: std.Box<T>) -> bool",
       "file": "std/mem/box.blood",
       "doc": "Whether the box has been emptied: true after `take`, false while it holds a value."
     },
     {
       "name": "std.Box.new",
       "kind": "fn",
-      "sig": "fn std.Box.new<T>(move value: T) -> std.Box<T>",
+      "sig": "fn std.Box.new<T: ?Discard>(move value: T) -> std.Box<T>",
       "file": "std/mem/box.blood",
       "doc": "A box holding `value`, one heap allocation. `std.Box.new(7u64)` is a `Box<u64>`."
     },
@@ -1001,14 +1008,14 @@
     {
       "name": "std.Box.view",
       "kind": "fn",
-      "sig": "fn std.Box.view<T>(b: std.Box<T>) -> view T from { b }",
+      "sig": "fn std.Box.view<T: ?Discard>(b: std.Box<T>) -> view T from { b }",
       "file": "std/mem/box.blood",
       "doc": "A read of the boxed value where it lies, so no copy is made."
     },
     {
       "name": "std.Box.view_of",
       "kind": "fn",
-      "sig": "fn std.Box.view_of<T>(b: std.Box<T>) -> [T] from { b }",
+      "sig": "fn std.Box.view_of<T: ?Discard>(b: std.Box<T>) -> [T] from { b }",
       "file": "std/mem/box.blood",
       "doc": "The boxed value as a zero- or one-element read-only slice (`[]` when emptied by `take`)."
     },
@@ -3135,7 +3142,7 @@
     {
       "name": "std.NonEmptyVec.filled",
       "kind": "fn",
-      "sig": "fn std.NonEmptyVec.filled<T>(n: std.NonZeroU64, move x: T) -> std.NonEmptyVec<T>",
+      "sig": "fn std.NonEmptyVec.filled<T: std.Clone>(n: std.NonZeroU64, move x: T) -> std.NonEmptyVec<T>",
       "file": "std/vec/non_empty.blood",
       "doc": "A vector holding `n` copies of `x` in one allocation."
     },
@@ -4321,7 +4328,7 @@
       "kind": "fn",
       "sig": "fn std.Set.reserve<T>(mut s: Set<T>, additional: u64)",
       "file": "std/map/table.blood",
-      "doc": "Makes room for `additional` more items in one allocation, as [[std.Map.reserve]] does."
+      "doc": "Makes room for `additional` more items with at most one allocation per backing buffer, as\n[[std.Map.reserve]] does."
     },
     {
       "name": "std.Set.retain",
@@ -4356,7 +4363,7 @@
       "kind": "fn",
       "sig": "fn std.Set.with_capacity<T>(n: u64) -> Set<T>",
       "file": "std/map/table.blood",
-      "doc": "A set with room for `n` items in one allocation, by the same rule as\n[[std.Map.with_capacity]]."
+      "doc": "A set with room for `n` items up front (when `n > 0`, at most one allocation per backing\nbuffer of the underlying `Map<T, ()>`), by the same rule as [[std.Map.with_capacity]]."
     },
     {
       "name": "std.Shareable",
@@ -5296,7 +5303,7 @@
     {
       "name": "std.Vec.filled",
       "kind": "fn",
-      "sig": "fn std.Vec.filled<T>(n: u64, move x: T) -> std.Vec<T>",
+      "sig": "fn std.Vec.filled<T: std.Clone>(n: u64, move x: T) -> std.Vec<T>",
       "file": "std/vec.blood",
       "doc": "`n` copies of `x`: `Vec.filled(8, 0u64)`. A short list is a literal instead:\n`let v: std.Vec<u64> = [1, 2, 3];`."
     },
@@ -6246,7 +6253,7 @@
     {
       "name": "std.arena.Arena.filled",
       "kind": "fn",
-      "sig": "fn std.arena.Arena.filled<Id, T>(n: u64, move value: T) -> Arena<Id, T>",
+      "sig": "fn std.arena.Arena.filled<Id, T: std.Clone>(n: u64, move value: T) -> Arena<Id, T>",
       "file": "std/arena.blood",
       "doc": "Creates an arena pre-filled with `n` copies of `value` (useful for side tables keyed by `Id`)."
     },
@@ -6761,7 +6768,7 @@
     {
       "name": "std.buf.filled",
       "kind": "fn",
-      "sig": "fn std.buf.filled<T>(n: u64, move x: T) -> buf<T> = @intrinsic(\"buf_filled\")",
+      "sig": "fn std.buf.filled<T: std.Clone>(n: u64, move x: T) -> buf<T> = @intrinsic(\"buf_filled\")",
       "file": "std/vec.blood",
       "doc": "`n` copies of `x` in one allocation, or an empty buffer when `n` is zero."
     },
@@ -9278,7 +9285,7 @@
       "kind": "struct",
       "sig": "struct std.compress.zstd.CompressScratch { .. }",
       "file": "std/compress/zstd/lib.blood",
-      "doc": "Reusable compression tables and block workspace for [[compress_with_scratch_into]] and\n[[compress_with_scratch]]. Keeping one scratch across frames avoids reallocating the hash,\nliteral, sequence and entropy buffers. Per-frame state is invalidated before every call so\nnothing leaks across frames."
+      "doc": "Reusable compression tables and block workspace for [[compress_with_scratch_into]],\n[[compress_options_with_scratch_into]], and [[compress_with_scratch]]. Keeping one scratch\nacross frames avoids reallocating the hash,\nliteral, sequence and entropy buffers. Per-frame state is invalidated before every call so\nnothing leaks across frames."
     },
     {
       "name": "std.compress.zstd.CompressScratch.new",
@@ -9534,7 +9541,7 @@
       "kind": "struct",
       "sig": "struct std.compress.zstd.EncodeOptions { window_log: u64 = 17, checksum: bool = true, content_size: Option<u64> = .None }",
       "file": "std/compress/zstd/lib.blood",
-      "doc": "Per-stream compression knobs. `Encoder.with_options` clamps `window_log` to `10..=23`, so any\nvalue here selects a valid RFC 8878 window.",
+      "doc": "Per-frame compression knobs. `Encoder.with_options` and [[compress_options_with_scratch_into]]\nclamp `window_log` to `10..=23`, so any value here selects a valid RFC 8878 window.",
       "members": [
         {
           "name": "window_log",
@@ -9733,7 +9740,7 @@
       "kind": "const",
       "sig": "const std.compress.zstd.ONESHOT_WINDOW_LOG: u64 = 22",
       "file": "std/compress/zstd/encode.blood",
-      "doc": "Maximum one-shot back-reference window exponent (4 MiB). Frames larger than\n`1 << ONESHOT_WINDOW_LOG` declare this window descriptor instead of single-segment mode so\ndecoders with bounded windows (such as browsers at 8 MiB or `zstd` at 128 MiB) do not refuse them."
+      "doc": "Default one-shot back-reference window exponent (4 MiB) used by [[compress]],\n[[compress_into]], [[compress_with_scratch]], and [[compress_with_scratch_into]]. Frames\nlarger than `1 << ONESHOT_WINDOW_LOG` declare this window descriptor instead of single-segment\nmode so decoders with bounded windows (such as browsers at 8 MiB or `zstd` at 128 MiB) do not\nrefuse them. [[compress_options_with_scratch_into]] clamps `window_log` to `10..=23` (up to\n8 MiB), staying single-segment up to `1 << window_log` when `content_size` is `.Some`."
     },
     {
       "name": "std.compress.zstd.SKIPPABLE_MAGIC_MAX",
@@ -9763,6 +9770,13 @@
       "doc": "Appends the compressed frame for `input` to `out` and returns the bytes appended."
     },
     {
+      "name": "std.compress.zstd.compress_options_with_scratch_into",
+      "kind": "fn",
+      "sig": "fn std.compress.zstd.compress_options_with_scratch_into(input: [u8], options: EncodeOptions, mut scratch: CompressScratch, mut out: Vec<u8>,) -> u64",
+      "file": "std/compress/zstd/encode.blood",
+      "doc": "Appends the compressed RFC 8878 frame for `input` to `out` using `options` and reusable\n`scratch` buffers, returning the bytes appended. `options.window_log` is clamped to `10..=23`\n(bounding back-reference distance to `1 << window_log` and block size to\n`min(BLOCK_MAX, 1 << window_log)`).\n`options.checksum` controls the 4-byte XXH64 trailer; skip it only when an outer digest already\nverifies the frame. `options.content_size` of `.None` omits `Frame_Content_Size` and\n`Single_Segment_Flag`; any `.Some(_)` is normalized to `.Some(input.len())`. Note that\n`EncodeOptions {}` defaults to `window_log: 17` and `content_size: .None`; for parity with\n[[compress_with_scratch_into]], pass `window_log: ONESHOT_WINDOW_LOG` and\n`content_size: .Some(input.len())`. Warm calls perform zero heap allocations once `scratch` and\n`out` fit."
+    },
+    {
       "name": "std.compress.zstd.compress_with_dict",
       "kind": "fn",
       "sig": "fn std.compress.zstd.compress_with_dict(input: [u8], dict: Dict) -> Vec<u8>",
@@ -9786,9 +9800,9 @@
     {
       "name": "std.compress.zstd.compress_with_scratch_into",
       "kind": "fn",
-      "sig": "fn std.compress.zstd.compress_with_scratch_into(input: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64",
+      "sig": "fn std.compress.zstd.compress_with_scratch_into(input: [u8], mut scratch: CompressScratch, mut out: Vec<u8>,) -> u64",
       "file": "std/compress/zstd/encode.blood",
-      "doc": "Appends the compressed frame for `input` to `out` using reusable `scratch` buffers and returns\nthe bytes appended. Warm calls perform zero heap allocations once `scratch` and `out` fit."
+      "doc": "Appends the checksummed compressed frame for `input` to `out` using reusable `scratch` buffers\nand returns the bytes appended. Warm calls perform zero heap allocations once `scratch` and\n`out` fit."
     },
     {
       "name": "std.compress.zstd.decompress",
@@ -13613,7 +13627,7 @@
       "kind": "fn",
       "sig": "fn std.f32.erfc(x: f32) -> f32",
       "file": "std/math/special.blood",
-      "doc": "Complementary error function `erfc x = 1 - erf x` at `f32` width: [[std.f64.erfc]] evaluated\nin `f64` and cast to `f32`, preserving `1.0` at `±0.0`, subnormal tail accuracy, `0.0` at\n`+infinity`, `2.0` at `-infinity`, and NaN (0 ulp vs [[std.f64.erfc]] rounded to `f32` across\nall finite, infinite, and `±0.0` `f32` inputs, with NaN preserved; double rounding via `f64`\ndiffers by 1 `f32` ulp from 24-bit round-to-nearest-even MPFR on `0xb76c_9f62`)."
+      "doc": "Complementary error function `erfc x = 1 - erf x` at `f32` width: plain-`f64` fast path (no\nFMA, no double-double), rounded once. Returns `1.0` for `|x| < 2^-26` (including `±0.0` and\nsubnormals), `2.0` at and below `0xc075_47cb` (`-3.8325069`, including `-infinity`), `0.0` at\nand above `0x4120_ddfc` (`10.054195`, including `+infinity`), and a quiet NaN for NaN. Uses\n`1 - x * P(x^2) / Q(x^2)` from [[std.f32.erf]] on `(-3.8325069, 1.0)` and\n`exp(-x^2) * erfcx(x)` with a `(7, 8)` rational Remez kernel on `[1.0, 10.054195)` (0 ulp vs\n[[std.f64.erfc]] rounded to `f32` across all finite, infinite, and `±0.0` `f32` inputs; double\nrounding via `f64` differs by 1 `f32` ulp from 24-bit round-to-nearest-even MPFR on\n`0xb76c_9f62`)."
     },
     {
       "name": "std.f32.exp",
@@ -13758,7 +13772,7 @@
       "kind": "fn",
       "sig": "fn std.f32.pow(x: f32, y: f32) -> f32",
       "file": "std/math/exp.blood",
-      "doc": "`x^y` at `f32` width: [[std.f64.pow]] in `f64`, rounded once, keeping the same C99/IEEE-754\nspecial cases and staying within 1 ulp of a correctly rounded `powf`."
+      "doc": "`x^y` at `f32` width: plain-`f64` table-driven `2^(y * log2(|x|))` via [[pow_pos32_norm]] with\na midpoint-guarded fallback to [[std.f64.pow]], bit-identical to `std.f64.pow` rounded once on\nall finite, infinite, and `±0.0` outputs and keeping the same C99/IEEE-754 special cases."
     },
     {
       "name": "std.f32.rem_euclid",
@@ -14100,7 +14114,7 @@
       "kind": "fn",
       "sig": "fn std.f64.cosh(x: f64) -> f64",
       "file": "std/math/exp.blood",
-      "doc": "Hyperbolic cosine `cosh x`, within 1 integer ulp of the nearest `f64` for every finite `x`:\nstrictly even, returns `1.0` for `|x| < 2^-27` (including `±0.0` and subnormals), stays finite\nup to `|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `+infinity` beyond\n(and at `±infinity`), and leaves NaN as NaN. Uses `(2(t + 1) + t^2) / (2(t + 1))` for\n`t = expm1(|x|)`\nin compensated precision below `22.0` via [[expm1_dd64]], and [[half_exp64]] above."
+      "doc": "Hyperbolic cosine `cosh x`, within 1 integer ulp of the nearest `f64` for every finite `x`:\nstrictly even, returns `1.0` for `|x| < 2^-27` (including `±0.0` and subnormals), stays finite\nup to `|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `+infinity` beyond\n(and at `±infinity`), and leaves NaN as NaN. Uses division-free [[exp64_pair_half]] below\n`22.0` and [[half_exp64]] above."
     },
     {
       "name": "std.f64.erf",
@@ -14135,7 +14149,7 @@
       "kind": "fn",
       "sig": "fn std.f64.expm1(x: f64) -> f64",
       "file": "std/math/exp.blood",
-      "doc": "`e^x - 1`, within 1 ulp for every finite `x` (avoiding cancellation near zero): preserves\n`±0.0` and subnormals (`|x| < 2^-54` returns `x`), saturates to `-1.0` at and below\n`-54 * ln 2` (`-37.43`) including `-infinity`, overflows to `+infinity` above\n`709.782712893384` (and at `+infinity`), and leaves NaN as NaN. Pure IEEE-754 arithmetic\nvia [[expm1_dd64]] with no FMA or libm calls."
+      "doc": "`e^x - 1`, within 1 ulp for every finite `x` (avoiding cancellation near zero): preserves\n`±0.0` and subnormals (`|x| < 2^-54` returns `x`), saturates to `-1.0` at and below\n`-54 * ln 2` (`-37.43`) including `-infinity`, overflows to `+infinity` above\n`709.782712893384` (and at `+infinity`), and leaves NaN as NaN. Uses [[expm1_kernel64]] on\n`|x| <= 0.25` and [[exp64_split]] plus [[two_sum64]] on `0.25 < |x| < 708.0` (both `2^k` and\n`2^-k` stay normal for `k in [-1022, 1021]`), with no FMA, division, or libm calls."
     },
     {
       "name": "std.f64.floor",
@@ -14309,7 +14323,7 @@
       "kind": "fn",
       "sig": "fn std.f64.sinh(x: f64) -> f64",
       "file": "std/math/exp.blood",
-      "doc": "Hyperbolic sine `sinh x`, within 1 integer ulp of the nearest `f64` for every finite `x`\n(avoiding cancellation near zero):\nstrictly odd, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`), stays finite up to\n`|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `±infinity` beyond (and at\n`±infinity`), and leaves NaN as NaN. Uses `0.5 * t * (t + 2) / (t + 1)` for `t = expm1(|x|)`\nin compensated precision below `22.0` via [[expm1_dd64]], and [[half_exp64]] above."
+      "doc": "Hyperbolic sine `sinh x`, within 1 integer ulp of the nearest `f64` for every finite `x`\n(avoiding cancellation near zero): strictly odd, preserves `±0.0` and subnormals\n(`|x| < 2^-28` returns `x`), stays finite up to `|x| = 710.47586007394386`\n(`0x4086_33ce_8fb9_f87d`), overflows to `±infinity` beyond (and at `±infinity`), and leaves\nNaN as NaN. Uses a degree-11 Estrin Taylor polynomial on `|x| <= 0.25`, division-free\n[[exp64_pair_half]] on `0.25 < |x| < 22.0`, and [[half_exp64]] above."
     },
     {
       "name": "std.f64.smoothstep",
@@ -14336,7 +14350,7 @@
       "kind": "fn",
       "sig": "fn std.f64.tanh(x: f64) -> f64",
       "file": "std/math/exp.blood",
-      "doc": "Hyperbolic tangent `tanh x`, within 1 ulp for every finite `x` (avoiding cancellation near\nzero): strictly odd in `x`, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`),\nsaturates to `±1.0` at and above `55 * ln 2 / 2` (`19.0615`) including `±infinity`, and\nleaves NaN as NaN. Evaluates `e / (e + 2)` for `e = expm1(2 |x|)` in compensated precision\nvia [[expm1_dd64]], [[two_sum64]] and [[div_dd64]]."
+      "doc": "Hyperbolic tangent `tanh x`, within 1 ulp for every finite `x` (avoiding cancellation near\nzero): strictly odd in `x`, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`),\nsaturates to `±1.0` at and above `55 * ln 2 / 2` (`19.0615`) including `±infinity`, and\nleaves NaN as NaN. Uses a degree-17 Estrin polynomial on `|x| <= 0.25` and a single-division\ncompensated `1 - 2 / (e^(2 |x|) + 1)` via [[exp64_split]] and [[two_prod64]] on\n`0.25 < |x| < 20.0`, with no FMA or libm calls."
     },
     {
       "name": "std.f64.to_bits",
@@ -15453,7 +15467,7 @@
       "kind": "fn",
       "sig": "fn std.hash.wyhash(bytes: [u8], seed: u64) -> u64",
       "file": "std/hash_fast.blood",
-      "doc": "The fast 64-bit hash of `bytes` under `seed`, direct one-shot path bit-identical to `WyHash`."
+      "doc": "The fast 64-bit hash of `bytes` under `seed`, direct one-shot path bit-identical to `WyHash`.\n\nLike `WyHash`, this uses `wymix` and the original wyhash final4 secret words, not the upstream\none-shot algorithm: it folds 8-byte little-endian words in order, then finishes with its own\nlength and tail mix. Its digests differ from upstream wyhash and other libraries, so treat them\nas specific to Blood. Non-cryptographic; do not use on untrusted input."
     },
     {
       "name": "std.hash.wymix",
@@ -15571,9 +15585,9 @@
     {
       "name": "std.hot.HOT_LEASE_UNWIND_ABI",
       "kind": "const",
-      "sig": "const std.hot.HOT_LEASE_UNWIND_ABI: u64 = 1u64",
+      "sig": "const std.hot.HOT_LEASE_UNWIND_ABI: u64 = 2u64",
       "file": "std/hot.blood",
-      "doc": "Protocol version stored in [[TLS_HOT_LEASE_UNWIND_ABI]] by a runtime whose\n`@__blood_export_unwind` runs `@__blood_hot_unwind`."
+      "doc": "Protocol version stored in [[TLS_HOT_LEASE_UNWIND_ABI]] by a runtime whose\n`@__blood_export_unwind` runs `@__blood_hot_unwind` (v2 stamps the non-recycling\n`std.rt.TLS_HOT_TID` lifetime ID instead of the `@__blood_tls_tid` address)."
     },
     {
       "name": "std.hot.HOT_LEASE_UNWIND_SKIP",
@@ -15594,7 +15608,7 @@
       "kind": "const",
       "sig": "const std.hot.TLS_HELD_HOT_LEASE: u64 = 264u64",
       "file": "std/hot.blood",
-      "doc": "`std.rt.RtTls` word 33 (byte 264): this thread's head of scoped hot-box borrows\n([[HotLeaseUnwindNode]]s, innermost first) currently holding a `BUSY` lease inside an\n`@export` frame. `@__blood_export_unwind` walks it before `_longjmp` and transitions every\nmatching lease of the unwinding frame from `BUSY` to `TAKEN` (stamping this thread's\n`current_tid` as owner, matching `hot_slot_mark_taken`) so a trap in a callback never leaves\na slot permanently `BUSY`."
+      "doc": "`std.rt.RtTls` word 33 (byte 264): this thread's head of scoped hot-box borrows\n([[HotLeaseUnwindNode]]s, innermost first) currently holding a `BUSY` lease inside an\n`@export` frame. `@__blood_export_unwind` walks it before `_longjmp` and transitions every\nmatching lease of the unwinding frame from `BUSY` to `TAKEN` (stamping this thread's\n`std.rt.TLS_HOT_TID` as owner, matching `hot_slot_mark_taken`) so a trap in a callback never\nleaves a slot permanently `BUSY`."
     },
     {
       "name": "std.hot.TLS_HOT_LEASE_UNWIND_ABI",
@@ -15726,7 +15740,7 @@
       "kind": "fn",
       "sig": "fn std.hot.try_box_new_shared_with_key<T: std.Portable + std.Storable + ?Discard>(move value: T, key: BoxKey<T>) -> Result<u64, T>",
       "file": "std/hot.blood",
-      "doc": "Non-trapping [[box_new_shared]] for a caller holding a precomputed [[BoxKey]]: uses the key's\ncached 128-bit box tag instead of recomputing BLAKE3 on every allocation, after checking the\nkey's nominal type id and structural ABI still match `T` in this image (exactly as\n[[try_box_ticket]] does). A stale key from a prior reload, a full slot table, or a refused cell\nallocation answers `.Err` with the unconsumed value instead of trapping."
+      "doc": "Non-trapping [[box_new_shared]] for a caller holding a precomputed [[BoxKey]]: uses the key's\ncached 128-bit box tag instead of recomputing BLAKE3 on every allocation, after checking the\nkey's nominal type id, structural ABI, and box-tag domain still match `T` in this image (as\n[[try_box_ticket]] does). A stale key from a prior reload, a full slot table, or a refused cell\nallocation answers `.Err` with the unconsumed value instead of trapping."
     },
     {
       "name": "std.hot.try_box_put",
@@ -16962,14 +16976,14 @@
       "kind": "fn",
       "sig": "fn std.json.Bad.format(b: std.json.Bad) -> str",
       "file": "std/json.blood",
-      "doc": "One-line human-readable summary of `b` naming `field` (when set), `expected`, `found`, and `at`."
+      "doc": "One-line human-readable summary of `b` naming `field` (when set, JSON-escaped), `expected`,\n`found`, and `at`."
     },
     {
       "name": "std.json.Bad.format_in",
       "kind": "fn",
       "sig": "fn std.json.Bad.format_in(b: std.json.Bad, src: [u8]) -> str",
       "file": "std/json.blood",
-      "doc": "One-line human-readable summary of `b` with one-based `line:column` resolved against `src`."
+      "doc": "One-line human-readable summary of `b` with one-based `line:column` resolved against `src`.\nEscapes `field` (when set) with JSON string escapes so the summary stays on one line."
     },
     {
       "name": "std.json.Bad.location",
@@ -26203,7 +26217,7 @@
       "kind": "struct",
       "sig": "struct std.os.UnixPeer { .. }",
       "file": "std/os/unix.blood",
-      "doc": "Peer identity of a connected Unix-domain socket: the PID (Linux `SO_PEERCRED`; `None` on\nDarwin, whose `getpeereid` does not report it) and effective uid and gid the kernel reports."
+      "doc": "Peer identity of a connected Unix-domain socket: the PID (Linux `SO_PEERCRED`; Darwin\n`LOCAL_PEERPID`, or `None` once the peer closes) and effective uid and gid the kernel reports."
     },
     {
       "name": "std.os.UnixPeer.gid",
@@ -26217,7 +26231,7 @@
       "kind": "fn",
       "sig": "fn std.os.UnixPeer.pid(peer: std.os.UnixPeer) -> Option<i32>",
       "file": "std/os/unix.blood",
-      "doc": "The peer's process ID on Linux (`SO_PEERCRED`), or `None` on Darwin (`getpeereid` does not\nreport it)."
+      "doc": "The peer's process ID: on Linux, the process from `SO_PEERCRED`; on Darwin, the process that\nlast used the peer socket (`LOCAL_PEERPID`), or `None` once the peer has closed its end."
     },
     {
       "name": "std.os.UnixPeer.uid",
@@ -27868,7 +27882,7 @@
       "kind": "fn",
       "sig": "fn std.os.unix_peer(fd: std.os.Fd) -> std.os.UnixPeer needs { std.os.Libc } fails { std.os.Errno }",
       "file": "std/os/unix.blood",
-      "doc": "The peer's PID, effective uid and gid on connected Unix-domain socket `fd`: an exact 12-byte\n`getsockopt(SO_PEERCRED)` `ucred` on Linux and `getpeereid(2)` on Darwin (where `pid` is\n`None`). Fails `ENOTCONN` for an unconnected or listening socket and `ENOSYS` on Windows/Wasm."
+      "doc": "The peer's PID, effective uid and gid on connected Unix-domain socket `fd`: an exact 12-byte\n`getsockopt(SO_PEERCRED)` `ucred` on Linux, and `getpeereid(2)` plus\n`getsockopt(SOL_LOCAL, LOCAL_PEERPID)` on Darwin (where `pid` is the process that last used\nthe peer socket, or `None` if the peer already closed). Fails `ENOTCONN` for an unconnected or\nlistening socket and `ENOSYS` on Windows/Wasm."
     },
     {
       "name": "std.os.unlink",
@@ -28475,6 +28489,13 @@
       ]
     },
     {
+      "name": "std.path.anchor_in",
+      "kind": "fn",
+      "sig": "fn std.path.anchor_in(flavor: PathFlavor, base: str, path: str) -> str",
+      "file": "std/path.blood",
+      "doc": "Anchors `path` against working directory `base` under `flavor`. Matches [[std.path.join_in]],\nexcept on Windows a drive-relative `path` (`C:foo`, `C:`) whose drive matches a complete `base`\n(`DriveAbs`, `DriveRel`, or `\\\\?\\C:\\...`, case-insensitive) appends its remainder literally\nwithout re-parsing prefixes (so `C:a:stream` stays on `C:`), returning `base` when empty.\nVerbatim `\\\\?\\C:\\...` bases stay verbatim with no `/` rewrite or `.`/`..` folding; callers\nneeding ordinary Win32 folding should strip clean `\\\\?\\` first. Bare `\\\\?\\C:` and other-drive\npaths stay unchanged."
+    },
+    {
       "name": "std.path.extension",
       "kind": "fn",
       "sig": "fn std.path.extension(p: str) -> str fails { NotFound }",
@@ -28612,7 +28633,7 @@
       "kind": "fn",
       "sig": "fn std.path.join_in(flavor: PathFlavor, base: str, child: str) -> str",
       "file": "std/path.blood",
-      "doc": "Joins `base` and `child` under `flavor`. On POSIX matches [[std.path.join]]; on Windows a\nchild carrying a drive/UNC/verbatim/device prefix replaces `base`, a rooted child (`\\foo`,\n`/foo`) keeps `base`'s volume prefix if any, `\"C:\"` joins without an extra separator (`\"C:foo\"`),\nand relative children join with `'\\\\'` when `base` does not already end in a separator."
+      "doc": "Joins `base` and `child` under `flavor`. On POSIX matches [[std.path.join]]; on Windows a\nchild carrying a drive/UNC/verbatim/device prefix replaces `base`, a rooted child (`\\foo`,\n`/foo`) keeps `base`'s volume prefix if any, `\"C:\"` joins without an extra separator (`\"C:foo\"`),\nand relative children join with `'\\\\'` when `base` does not already end in a separator.\nSee [[std.path.anchor_in]] to anchor a same-drive Windows `C:foo` against a working directory."
     },
     {
       "name": "std.path.normalize",
@@ -30084,7 +30105,7 @@
       "kind": "fn",
       "sig": "fn std.perf.now_ns() -> u64 = @intrinsic(\"now_ns\")",
       "file": "std/perf.blood",
-      "doc": "Monotonic clock in nanoseconds since boot (`CLOCK_UPTIME_RAW` on macOS, `CLOCK_MONOTONIC` on\nLinux, `QueryPerformanceCounter` on Windows), for timing spans; not wall-clock time\n(`std.time.wall_ns` is). Pauses while the system is asleep on macOS and Linux."
+      "doc": "Monotonic clock in nanoseconds since boot (`CLOCK_UPTIME_RAW` on macOS, `CLOCK_MONOTONIC` on\nLinux, `QueryPerformanceCounter` on Windows), for timing spans; not wall-clock time\n(`std.time.wall_ns` is). Pauses while the system is asleep on macOS and Linux. Always returns\n`0` on Wasm so the runtime links without a clock; use [[std.sys.Clock.Live]] on WASI (or a\ncustom [[std.sys.Clock]] layer on `wasm32-unknown-unknown`)."
     },
     {
       "name": "std.perf.paired_decode_log",
@@ -36411,7 +36432,7 @@
       "kind": "fn",
       "sig": "fn std.simd.u8x16.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 16> requires at <= bytes.len",
       "file": "std/simd.blood",
-      "doc": "The 16 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice)."
+      "doc": "The 16 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice).\nNot admitted in `requires`, `ensures`, or refined-type predicates."
     },
     {
       "name": "std.simd.u8x16.max",
@@ -36577,7 +36598,7 @@
       "kind": "fn",
       "sig": "fn std.simd.u8x32.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 32> requires at <= bytes.len",
       "file": "std/simd.blood",
-      "doc": "The 32 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice)."
+      "doc": "The 32 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice).\nNot admitted in `requires`, `ensures`, or refined-type predicates."
     },
     {
       "name": "std.simd.u8x32.max",
@@ -36733,7 +36754,7 @@
       "kind": "fn",
       "sig": "fn std.simd.u8x64.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 64> requires at <= bytes.len",
       "file": "std/simd.blood",
-      "doc": "The 64 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice)."
+      "doc": "The 64 bytes at `at`, padding past `bytes.len` with `pad` (never reads past the slice).\nNot admitted in `requires`, `ensures`, or refined-type predicates."
     },
     {
       "name": "std.simd.u8x64.max",
@@ -36945,7 +36966,7 @@
     {
       "name": "std.slice.new",
       "kind": "fn",
-      "sig": "fn std.slice.new<T>(len: u64, init: T) -> [T] needs { std.mem.Arena } = @intrinsic(\"region_slice_new\")",
+      "sig": "fn std.slice.new<T: std.Clone>(len: u64, init: T) -> [T] needs { std.mem.Arena } = @intrinsic(\"region_slice_new\")",
       "file": "std/slice.blood"
     },
     {
@@ -43853,7 +43874,7 @@
       "kind": "fn",
       "sig": "fn std.sys.Stdio.eprintln(s: str)",
       "file": "std/sys/host.blood",
-      "doc": "Writes `s` and a newline to standard error in one write; a failed write is dropped."
+      "doc": "Writes `s` and a newline to standard error in one write; a failed write is dropped.\n\nOn [[std.sys.SystemStdio]], this suppresses `SIGPIPE` through the same guarded stderr path\nas [[std.sys.Stdio.write_err_bytes_no_sigpipe]], dropping any guard `fcntl` or write error,\nand carries the same Linux signal-mask and macOS `dup2` / shared open file description\n(`2>&1`) assumptions documented there. Custom `Stdio` layers define their own behavior."
     },
     {
       "name": "std.sys.Stdio.is_tty",
@@ -43902,7 +43923,7 @@
       "kind": "fn",
       "sig": "fn std.sys.Stdio.write_err_bytes_no_sigpipe(bytes: [u8]) fails { std.sys.IoError }",
       "file": "std/sys/host.blood",
-      "doc": "Writes all of `bytes` to standard error without letting a closed stderr pipe kill the\nprocess via `SIGPIPE` when `SIGPIPE` is at `SIG_DFL` (Blood's startup default).\n\nOn [[std.sys.SystemStdio]], empty `bytes` returns immediately without calling into the OS;\nLinux blocks `SIGPIPE` on only the calling thread via `pthread_sigmask` around the write\nto descriptor `2`, drains a resulting broken-pipe signal via zero-timeout `sigtimedwait`\n(preserving a `SIGPIPE` that was already blocked and pending on entry), and unblocks\n`SIGPIPE` only if it started unblocked and draining succeeded; macOS acquires a\nprocess-wide refcounted `F_SETNOSIGPIPE` guard on stderr's\nopen file description (fd `2`) under `SIG_TBL_LOCK` (`RtRoot[ROOT_SIGNALS_TABLE]`),\nreleasing the lock before writing and restoring `0` when the last concurrent caller exits\nif the `0 -> 1` caller observed it clear, propagating any `fcntl` error before writing;\nWindows and WebAssembly have no `SIGPIPE` and write directly. Because macOS tracks fd `1`\nand fd `2` in separate refcount slots, this assumes fd `2` is not concurrently swapped via\n`dup2` and does not share an open file description with fd `1` (such as `2>&1`), where the\nfirst owning slot to exit can restore `0` while a concurrent write on the other descriptor\nis still in flight.\n\nLayers that do not override this op delegate to [[std.sys.Stdio.write_err_bytes]] without\ntouching descriptor `2` or the thread's signal mask. A failure names `\"<stderr>\"`."
+      "doc": "Writes all of `bytes` to standard error without letting a closed stderr pipe kill the\nprocess via `SIGPIPE` when `SIGPIPE` is at `SIG_DFL` (Blood's startup default).\n\nOn [[std.sys.SystemStdio]], empty `bytes` returns immediately without calling into the OS;\nLinux blocks `SIGPIPE` on only the calling thread via `pthread_sigmask` around the write\nto descriptor `2`, drains a resulting broken-pipe signal via zero-timeout `sigtimedwait`\n(preserving a `SIGPIPE` that was already blocked and pending on entry), and unblocks\n`SIGPIPE` only if it started unblocked and draining succeeded; macOS acquires a\nprocess-wide refcounted `F_SETNOSIGPIPE` guard on stderr's\nopen file description (fd `2`) under `SIG_TBL_STDIO_NOSIGPIPE_LOCK`\n(`RtRoot[ROOT_SIGNALS_TABLE]`),\nreleasing the lock before writing and restoring `0` when the last concurrent caller exits\nif the `0 -> 1` caller observed it clear, propagating any `fcntl` error before writing;\nWindows and WebAssembly have no `SIGPIPE` and write directly. Because macOS tracks fd `1`\nand fd `2` in separate refcount slots, this assumes fd `2` is not concurrently swapped via\n`dup2` and does not share an open file description with fd `1` (such as `2>&1`), where the\nfirst owning slot to exit can restore `0` while a concurrent write on the other descriptor\nis still in flight.\n\nLayers that do not override this op delegate to [[std.sys.Stdio.write_err_bytes]] without\ntouching descriptor `2` or the thread's signal mask. A failure names `\"<stderr>\"`."
     },
     {
       "name": "std.sys.Stdio.write_out",
@@ -43916,7 +43937,7 @@
       "kind": "fn",
       "sig": "fn std.sys.Stdio.write_out_no_sigpipe(bytes: [u8]) fails { std.sys.IoError }",
       "file": "std/sys/host.blood",
-      "doc": "Writes all of `bytes` to standard output without letting a closed stdout pipe kill the\nprocess via `SIGPIPE` when `SIGPIPE` is at `SIG_DFL` (Blood's startup default).\n\nOn [[std.sys.SystemStdio]], empty `bytes` returns immediately without calling into the OS,\nand any failure names `\"<stdout>\"`. Linux blocks `SIGPIPE` on only the calling thread via\n`pthread_sigmask` around the write to descriptor `1`, drains a resulting broken-pipe signal\nvia zero-timeout `sigtimedwait` (preserving a `SIGPIPE` that was already blocked and\npending on entry), and unblocks `SIGPIPE` only if it started unblocked and draining\nsucceeded; macOS acquires a process-wide refcounted `F_SETNOSIGPIPE` guard on stdout's\nopen file description (fd `1`) under `SIG_TBL_LOCK` (`RtRoot[ROOT_SIGNALS_TABLE]`),\nreleasing the lock before writing and restoring `0` when the last concurrent caller exits\nif the `0 -> 1` caller observed it clear, propagating any `fcntl` error before writing;\nWindows and WebAssembly have no `SIGPIPE` and write directly. Because macOS tracks fd `1`\nand fd `2` in separate refcount slots, this assumes fd `1` is not concurrently swapped via\n`dup2` and does not share an open file description with fd `2` (such as `2>&1`), where the\nfirst owning slot to exit can restore `0` while a concurrent write on the other descriptor\nis still in flight.\n\nLayers inheriting the default body (neither overriding this op nor forwarding it with `..`)\ndelegate directly to [[std.sys.Stdio.write_out]]: the default body performs no descriptor\n`1` or signal-mask operations of its own and propagates any `IoError` from `write_out`\nunchanged. Forwarding wrappers using `..` without overriding this op forward it to the\ncaptured `Stdio` provider, bypassing any `write_out` override on the wrapper."
+      "doc": "Writes all of `bytes` to standard output without letting a closed stdout pipe kill the\nprocess via `SIGPIPE` when `SIGPIPE` is at `SIG_DFL` (Blood's startup default).\n\nOn [[std.sys.SystemStdio]], empty `bytes` returns immediately without calling into the OS,\nand any failure names `\"<stdout>\"`. Linux blocks `SIGPIPE` on only the calling thread via\n`pthread_sigmask` around the write to descriptor `1`, drains a resulting broken-pipe signal\nvia zero-timeout `sigtimedwait` (preserving a `SIGPIPE` that was already blocked and\npending on entry), and unblocks `SIGPIPE` only if it started unblocked and draining\nsucceeded; macOS acquires a process-wide refcounted `F_SETNOSIGPIPE` guard on stdout's\nopen file description (fd `1`) under `SIG_TBL_STDIO_NOSIGPIPE_LOCK`\n(`RtRoot[ROOT_SIGNALS_TABLE]`),\nreleasing the lock before writing and restoring `0` when the last concurrent caller exits\nif the `0 -> 1` caller observed it clear, propagating any `fcntl` error before writing;\nWindows and WebAssembly have no `SIGPIPE` and write directly. Because macOS tracks fd `1`\nand fd `2` in separate refcount slots, this assumes fd `1` is not concurrently swapped via\n`dup2` and does not share an open file description with fd `2` (such as `2>&1`), where the\nfirst owning slot to exit can restore `0` while a concurrent write on the other descriptor\nis still in flight.\n\nLayers inheriting the default body (neither overriding this op nor forwarding it with `..`)\ndelegate directly to [[std.sys.Stdio.write_out]]: the default body performs no descriptor\n`1` or signal-mask operations of its own and propagates any `IoError` from `write_out`\nunchanged. Forwarding wrappers using `..` without overriding this op forward it to the\ncaptured `Stdio` provider, bypassing any `write_out` override on the wrapper."
     },
     {
       "name": "std.sys.Stdio.write_out_or_broken_pipe",
@@ -44533,7 +44554,7 @@
       "kind": "fn",
       "sig": "fn std.sys.Unix.peer(fd: std.os.Fd) -> std.os.UnixPeer fails { std.sys.IoError }",
       "file": "std/sys/unix.blood",
-      "doc": "The effective uid and gid (and, on Linux, the PID) of the process at the other end of\nconnected `fd`, as the kernel reports them. An unconnected socket fails `ENOTCONN`."
+      "doc": "The PID and effective uid and gid of the process at the other end of connected `fd`, as\nthe kernel reports them (on Darwin, `pid` names the process that last used the peer socket\nand is `None` once the peer closes). An unconnected socket fails `ENOTCONN`."
     },
     {
       "name": "std.sys.Uring",
@@ -47782,13 +47803,6 @@
       "doc": "Whether `(attrs, reparse_tag)` denotes a Windows name-surrogate reparse point (symlinks,\ndirectory mount-point junctions, WSL symlinks, etc.) via the standard name-surrogate bit\n`0x2000_0000`. Excludes `IO_REPARSE_TAG_APPEXECLINK` (`0x8000_001B`) and cloud placeholders."
     },
     {
-      "name": "std.sys.win_join_wide_path",
-      "kind": "fn",
-      "sig": "fn std.sys.win_join_wide_path(base_units: [u16], rel: str) -> Vec<u16>",
-      "file": "std/sys/pal/win/fs/paths.blood",
-      "doc": "Joins relative UTF-8 path `rel` onto a `DirFd`'s wide `base_units`, collapsing `.` and `..`\nsegments cleanly so `\\\\?\\` verbatim paths remain valid, and returning a NUL-terminated\n`Vec<u16>`. If `rel` carries a Windows prefix (including drive-relative paths such as\n`D:foo.txt`) or a double-separator root, ignores `base_units`. If `rel` is root-relative (a\nsingle leading `/` or `\\`), resolves it against `base_units`'s root. Preserves a single\ntrailing `\\` past the root when a joined `rel` ends in a separator or `.` segment (bare `..`\ndoes not append `\\`)."
-    },
-    {
       "name": "std.sys.win_lstat",
       "kind": "fn",
       "sig": "fn std.sys.win_lstat(path: str, mut st: std.sys.CStat) needs { std.os.Libc } fails { std.os.Errno }",
@@ -48578,7 +48592,8 @@
       "name": "std.tasks.Tasks.fork",
       "kind": "fn",
       "sig": "fn std.tasks.Tasks.fork(frame: ScopeFrame, job: () -> ()) -> Task<(), NoError> from {}",
-      "file": "std/tasks.blood"
+      "file": "std/tasks.blood",
+      "doc": "Spawns `job` inside `frame` and returns its raw task handle. Wrapping layers should delegate\n`fork` with `..`. Custom implementations used by source `fork { ... }` must run `job` at\nmost once per path by calling `job()` directly or, inside `std.tasks`, calling a vouched\nforwarding helper; forwarding `job` once to a non-inlined custom helper is rejected during\nverification, including when the layer is called via raw `Tasks.fork`."
     },
     {
       "name": "std.tasks.Tasks.is_cancelled",
@@ -48629,7 +48644,7 @@
       "kind": "fn",
       "sig": "fn std.tasks.Tasks.width() -> u64",
       "file": "std/tasks.blood",
-      "doc": "How many tasks may run Blood code at once. Use this to size CPU-bound work.\nNative [[PoolTasks]] defaults to the available CPU count; `BLOOD_THREADS` (a decimal in\n`1..=std.rt.POOL_MAX_SLOTS`, 4096) sets it directly, clamped by [[Tasks.carrier_limit]]\n(and thread creation failures). `0`, invalid, and `> std.rt.POOL_MAX_SLOTS` values are\nignored and fall back to the CPU count. When `BLOOD_THREADS` is unset or ignored, Linux\nCPU quotas can also reduce it. A parked task lends its token to another worker while a\ncarrier slot is available. [[Tasks.Deterministic]], VM fibers and Wasm return `1`. Native\n[[std.rt.OffPoolTasks]] returns [[std.rt.blocking_width]]."
+      "doc": "Target count of runnable tasks for sizing CPU-bound work (a dynamic target, not a strict\nconcurrency ceiling). Native [[PoolTasks]] defaults to the available CPU count;\n`BLOOD_THREADS` (a decimal in `1..=std.rt.POOL_MAX_SLOTS`, 4096) sets it directly, clamped\nby [[Tasks.carrier_limit]] (and thread creation failures). `0`, invalid, and\n`> std.rt.POOL_MAX_SLOTS` values are ignored and fall back to the CPU count. When\n`BLOOD_THREADS` is unset or ignored, Linux CPU quotas can also adjust it. A parked task\nlends its token to another worker. On Linux and macOS, when per-thread CPU clocks, the\nrescue thread, and carrier capacity are available, native [[PoolTasks]] may also lend\nbounded temporary tokens while queued work waits behind unannounced blocking calls or\nsustained CPU-bound jobs. Setting `BLOOD_THREADS` explicitly skips CPU-hog loans (sleep\nloans for unannounced blocking calls still apply); when `BLOOD_THREADS` is unset or ignored,\nCPU-hog loans apply, including when the target is `1` (such as a 1-core host or Linux CPU\nquota). High memory pressure is detected via Linux PSI only (always false on macOS) and\nsuppresses CPU-hog loans only, not sleep loans. Windows currently skips these loans, and\nqueued-work progress is not guaranteed when clocks, rescue, or carrier capacity are\nunavailable, under Linux PSI memory pressure, or once the bounded temporary CPU-loan cap is\nfull. [[Tasks.Deterministic]], VM fibers and Wasm return `1`. Native\n[[std.rt.OffPoolTasks]] returns [[std.rt.blocking_width]]."
     },
     {
       "name": "std.tasks.Tasks.yield_now",
@@ -48670,7 +48685,7 @@
       "kind": "fn",
       "sig": "fn std.tasks.fiber_seed(seed: u64)",
       "file": "std/tasks.blood",
-      "doc": "Seeds the VM's schedule: one seed replays one interleaving."
+      "doc": "Seeds the VM's schedule: one seed replays one interleaving. A no-op natively and during `const` evaluation."
     },
     {
       "name": "std.tasks.fiber_sleep",
@@ -48704,7 +48719,7 @@
       "kind": "fn",
       "sig": "fn std.tasks.for_n_unordered(n: u64, max_concurrency: u64, f: u64 -> () from {}) needs { Tasks } requires max_concurrency > 0u64",
       "file": "std/tasks.blood",
-      "doc": "Runs side-effecting `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers\n(clamped to [[PAR_MAX_RUNS]]). Does nothing when `n == 0`.\nWorkers claim indices dynamically and stop claiming new indices once the enclosing scope is\ncancelled (in-flight calls finish and join before returning)."
+      "doc": "Runs side-effecting `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers\n(clamped to [[PAR_MAX_RUNS]]). Does nothing when `n == 0`.\nWorkers claim indices dynamically and stop claiming new indices once the enclosing scope is\ncancelled (in-flight calls finish and join before returning). Inside a native `defer` or\n`errdefer`, enclosing cancellation is masked so all items run; a fresh scope opened inside the\ncleanup still stops its own calls when cancelled."
     },
     {
       "name": "std.tasks.job_id",
@@ -48788,7 +48803,7 @@
       "kind": "fn",
       "sig": "fn std.tasks.sleep(d: std.time.Duration) needs { Tasks } fails { Cancelled }",
       "file": "std/tasks.blood",
-      "doc": "Sleeps for `d`, failing [[Cancelled]] if the calling thread's current scope (or an enclosing\nscope) is already cancelled or is cancelled before `d` elapses. Non-positive durations still\ncheck cancellation and otherwise return immediately. Uses [[CancelToken.wait_timeout]] (`0` FDs;\n`0 B` heap natively; virtual clock under VM fibers). Outside a scope, waits the full duration."
+      "doc": "Sleeps for `d`, failing [[Cancelled]] if the calling thread's current scope (or an enclosing\nscope) is already cancelled or is cancelled before `d` elapses. Non-positive durations still\ncheck cancellation and otherwise return immediately. Inside a native `defer` or `errdefer`,\nenclosing cancellation is masked and `sleep` waits the full duration (returning immediately\nfor `d <= 0`); a fresh scope opened inside the cleanup still cancels its own sleeps. Uses\n[[CancelToken.wait_timeout]] when unmasked (`0` FDs; `0 B` heap natively; virtual clock under\nVM fibers). Outside a scope, waits the full duration."
     },
     {
       "name": "std.test.Asserts",
@@ -49427,7 +49442,7 @@
       "kind": "fn",
       "sig": "fn std.text.Builder.into_bytes(move b: std.text.Builder) -> std.bytes.Bytes",
       "file": "std/text/builder.blood",
-      "doc": "Consumes `b` and returns its bytes as a `std.bytes.Bytes` via [[std.bytes.Bytes.from_vec]]\nwithout copying."
+      "doc": "Consumes `b` and returns its bytes as a `std.bytes.Bytes` via [[std.bytes.Bytes.from_vec]]\nwithout copying. The returned `Bytes` keeps the backing block while reporting `cap() == len()`,\nhiding any reserved spare capacity from `Bytes.cap` and `Bytes.reserve`."
     },
     {
       "name": "std.text.Builder.is_char_boundary",
@@ -49672,6 +49687,41 @@
       ]
     },
     {
+      "name": "std.text.Decomposition",
+      "kind": "enum",
+      "sig": "enum std.text.Decomposition { Single(std.text.Char), Pair(std.text.Char, std.text.Char) }",
+      "file": "std/text/norm.blood",
+      "doc": "One-step canonical decomposition of a Unicode scalar (UAX #15), matching\n[[std.text.unicode_version]].",
+      "members": [
+        {
+          "name": "Single",
+          "ty": "(Char)"
+        },
+        {
+          "name": "Pair",
+          "ty": "(Char, Char)"
+        }
+      ]
+    },
+    {
+      "name": "std.text.MarkKind",
+      "kind": "enum",
+      "sig": "enum std.text.MarkKind { Nonspacing, SpacingCombining, Enclosing }",
+      "file": "std/text/norm.blood",
+      "doc": "Unicode `General_Category` mark subclass (`M*`), matching [[std.text.unicode_version]].\n\n- `Nonspacing`: UCD alias `Mn` (nonspacing combining mark).\n- `SpacingCombining`: UCD alias `Mc` (spacing combining mark).\n- `Enclosing`: UCD alias `Me` (enclosing mark).",
+      "members": [
+        {
+          "name": "Nonspacing"
+        },
+        {
+          "name": "SpacingCombining"
+        },
+        {
+          "name": "Enclosing"
+        }
+      ]
+    },
+    {
       "name": "std.text.Pair",
       "kind": "struct",
       "sig": "struct std.text.Pair { before: str, after: str }",
@@ -49805,6 +49855,20 @@
       "doc": "The widest cell of each column over `rows`, in scalars: the `widths` `push_row` takes."
     },
     {
+      "name": "std.text.combining_class",
+      "kind": "fn",
+      "sig": "fn std.text.combining_class(c: std.text.Char) -> u8",
+      "file": "std/text/norm.blood",
+      "doc": "Canonical combining class (`Canonical_Combining_Class`, `0..=254`) of `c`,\nmatching [[std.text.unicode_version]]. Returns `0` for starters."
+    },
+    {
+      "name": "std.text.compose",
+      "kind": "fn",
+      "sig": "fn std.text.compose(a: std.text.Char, b: std.text.Char) -> Option<std.text.Char>",
+      "file": "std/text/norm.blood",
+      "doc": "Canonical primary composite of `(a, b)` per UAX #15, matching\n[[std.text.unicode_version]]. Excludes `Full_Composition_Exclusion` and\nincludes algorithmic Hangul `L + V -> LV` and `LV + T -> LVT`. Returns\n`.None` when `(a, b)` does not compose."
+    },
+    {
       "name": "std.text.concat",
       "kind": "fn",
       "sig": "fn std.text.concat(a: str, b: str) -> str = @intrinsic(\"str_concat\")",
@@ -49850,6 +49914,13 @@
       "sig": "fn std.text.decode_char_bounded(s: str, at: u64, limit: u64) -> std.text.Decoded",
       "file": "std/text/utf8.blood",
       "doc": "Like [[std.text.decode_char]], but stops strictly at byte `limit` (clamped to `s.len`),\nnever reading bytes at or past `limit`, and decodes stray continuation bytes or truncated\ntrailing sequences lossily without trapping. Returns `len == 0` (`U+FFFD`) when `at >= limit`."
+    },
+    {
+      "name": "std.text.decompose",
+      "kind": "fn",
+      "sig": "fn std.text.decompose(c: std.text.Char) -> Option<std.text.Decomposition>",
+      "file": "std/text/norm.blood",
+      "doc": "One-step canonical decomposition of `c` per UAX #15, matching\n[[std.text.unicode_version]]. Includes algorithmic Hangul `LV -> Pair(L, V)`\nand `LVT -> Pair(LV, T)`, and excludes compatibility mappings. Callers\nrecurse on the returned scalars for full NFD. Returns `.None` if `c` is\ncanonically indecomposable."
     },
     {
       "name": "std.text.ends_with",
@@ -49902,7 +49973,7 @@
       "kind": "fn",
       "sig": "fn std.text.find_fold_from(s: str, needle: str, from: u64) -> u64 fails { NotFound }",
       "file": "std/text/case.blood",
-      "doc": "The offset of the first `needle` in `s` at or after byte `from`, ignoring ASCII case."
+      "doc": "The offset of the first `needle` in `s` at or after byte `from`, ignoring ASCII case.\nFalls back to zero-allocation Two-Way search after repeated deep rejections, keeping worst-case\ntime linear in the scanned suffix."
     },
     {
       "name": "std.text.find_from",
@@ -50206,6 +50277,13 @@
       "sig": "fn std.text.lower_char(c: std.text.Char) -> std.text.Char",
       "file": "std/unicode.blood",
       "doc": "`c`'s simple lowercase mapping (UnicodeData.txt), or `c` when it has none."
+    },
+    {
+      "name": "std.text.mark_kind",
+      "kind": "fn",
+      "sig": "fn std.text.mark_kind(c: std.text.Char) -> Option<std.text.MarkKind>",
+      "file": "std/text/norm.blood",
+      "doc": "Unicode mark subclass of `c`, matching [[std.text.unicode_version]]. Returns\n`.Some(...)` for any `M*` scalar (`Mn`, `Mc`, or `Me`), and `.None` otherwise."
     },
     {
       "name": "std.text.matches_at",
